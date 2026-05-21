@@ -1,0 +1,212 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>OmniChange | Premium Real-Time Currency Converter</title>
+    
+    <!-- Meta tags for SEO -->
+    <meta name="description" content="Convert international currencies in real time with OmniChange. Beautiful responsive UI, real-time rates, custom historical charts, and popular conversion metrics.">
+    <meta name="keywords" content="currency converter, exchange rates, foreign exchange, forex, live conversion, finance tracker">
+    
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    
+    <!-- FontAwesome for Premium Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+    <!-- Chart.js for Premium Visual Trend Graph -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+    <!-- Custom Stylings -->
+    <link rel="stylesheet" href="{% static 'converter/css/style.css' %}">
+</head>
+<body>
+    <!-- Background elements for high-end glowing glassmorphism effect -->
+    <div class="glass-bg-glow glow-1"></div>
+    <div class="glass-bg-glow glow-2"></div>
+    <div class="glass-bg-glow glow-3"></div>
+
+    <div class="app-container">
+        <!-- Header -->
+        <header class="app-header">
+            <div class="brand">
+                <div class="brand-icon">
+                    <i class="fa-solid fa-money-bill-transfer"></i>
+                </div>
+                <div class="brand-text">
+                    <h1>OmniChange</h1>
+                    <span>Premium Real-Time Exchange</span>
+                </div>
+            </div>
+            <div class="market-status-badge">
+                <span class="pulse-indicator"></span>
+                <span id="market-status-text">Market Live • Real-Time Rates</span>
+            </div>
+        </header>
+
+        <!-- Main Content -->
+        <main class="app-main">
+            <!-- Grid Layout: Converter Left, Analytics Right -->
+            <div class="grid-layout">
+                <!-- Left: Conversion Module -->
+                <section class="module-card converter-card">
+                    <div class="card-header">
+                        <h2>Currency Converter</h2>
+                        <p>Real-time conversions with instant rate calculations</p>
+                    </div>
+
+                    <form id="converter-form" onsubmit="event.preventDefault();">
+                        <!-- Amount Input -->
+                        <div class="input-group">
+                            <label for="amount">Amount to Convert</label>
+                            <div class="amount-input-wrapper">
+                                <span class="currency-symbol-addon" id="from-symbol">$</span>
+                                <input type="number" id="amount" value="100" min="0.01" step="any" placeholder="Enter amount" required autocomplete="off">
+                            </div>
+                        </div>
+
+                        <!-- Currency Selector Row -->
+                        <div class="selectors-row">
+                            <!-- From Currency -->
+                            <div class="selector-container">
+                                <label>From</label>
+                                <div class="custom-select" id="from-currency-select">
+                                    <div class="select-trigger" id="from-trigger">
+                                        <img src="https://flagcdn.com/w40/us.png" alt="USD Flag" class="flag-icon" id="from-flag">
+                                        <span class="selected-text" id="from-text">USD - United States Dollar</span>
+                                        <i class="fa-solid fa-chevron-down"></i>
+                                    </div>
+                                    <div class="select-options-dropdown" id="from-dropdown">
+                                        <div class="search-box">
+                                            <i class="fa-solid fa-magnifying-glass"></i>
+                                            <input type="text" placeholder="Search currency..." class="currency-search-input">
+                                        </div>
+                                        <div class="options-list" id="from-options-list">
+                                            <!-- Dynamically populated options -->
+                                        </div>
+                                    </div>
+                                </div>
+                                <select id="hidden-from-select" name="from" style="display:none;">
+                                    {% for cur in currencies %}
+                                    <option value="{{ cur.code }}" {% if cur.code == "USD" %}selected{% endif %}>{{ cur.code }} - {{ cur.name }}</option>
+                                    {% endfor %}
+                                </select>
+                            </div>
+
+                            <!-- Swap Button -->
+                            <button type="button" class="swap-button" id="swap-currencies-btn" title="Swap currencies">
+                                <i class="fa-solid fa-arrows-rotate"></i>
+                            </button>
+
+                            <!-- To Currency -->
+                            <div class="selector-container">
+                                <label>To</label>
+                                <div class="custom-select" id="to-currency-select">
+                                    <div class="select-trigger" id="to-trigger">
+                                        <img src="https://flagcdn.com/w40/eu.png" alt="EUR Flag" class="flag-icon" id="to-flag">
+                                        <span class="selected-text" id="to-text">EUR - Euro</span>
+                                        <i class="fa-solid fa-chevron-down"></i>
+                                    </div>
+                                    <div class="select-options-dropdown" id="to-dropdown">
+                                        <div class="search-box">
+                                            <i class="fa-solid fa-magnifying-glass"></i>
+                                            <input type="text" placeholder="Search currency..." class="currency-search-input">
+                                        </div>
+                                        <div class="options-list" id="to-options-list">
+                                            <!-- Dynamically populated options -->
+                                        </div>
+                                    </div>
+                                </div>
+                                <select id="hidden-to-select" name="to" style="display:none;">
+                                    {% for cur in currencies %}
+                                    <option value="{{ cur.code }}" {% if cur.code == "EUR" %}selected{% endif %}>{{ cur.code }} - {{ cur.name }}</option>
+                                    {% endfor %}
+                                </select>
+                            </div>
+                        </div>
+
+                        <!-- Submit Button / Convert Indicator -->
+                        <button type="button" id="convert-btn" class="submit-convert-btn">
+                            <span>Convert Currency</span>
+                            <i class="fa-solid fa-arrow-right"></i>
+                        </button>
+                    </form>
+
+                    <!-- Results Output Area -->
+                    <div class="result-output-container" id="result-container">
+                        <div class="result-skeleton" id="result-loader" style="display: none;">
+                            <div class="skeleton-line skeleton-title"></div>
+                            <div class="skeleton-line skeleton-subtitle"></div>
+                        </div>
+
+                        <div class="result-details" id="result-details">
+                            <p class="conversion-formula" id="formula-text">100 USD =</p>
+                            <h3 class="converted-amount" id="result-text">92.0000 EUR</h3>
+                            <p class="exchange-rate-details" id="rate-details-text">1 USD = 0.9200 EUR • 1 EUR = 1.0870 USD</p>
+                        </div>
+                    </div>
+
+                    <!-- Live Update Metadata Footer -->
+                    <div class="update-metadata-footer">
+                        <div class="metadata-item">
+                            <i class="fa-solid fa-database"></i>
+                            <span id="rate-source">Rates: Live API</span>
+                        </div>
+                        <div class="metadata-item">
+                            <i class="fa-solid fa-clock"></i>
+                            <span id="last-updated">Last Updated: Just now</span>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- Right: Interactive Visual Analytics & Quick Grid -->
+                <div class="analytics-column">
+                    <!-- Analytics Module: Rate Charts -->
+                    <section class="module-card chart-card">
+                        <div class="card-header chart-header-row">
+                            <div>
+                                <h2>Exchange Trend</h2>
+                                <p id="chart-subtitle">USD to EUR Rate Performance</p>
+                            </div>
+                            <div class="chart-timeframe-toggles">
+                                <button class="timeframe-btn active" data-days="7">7D</button>
+                                <button class="timeframe-btn" data-days="30">1M</button>
+                                <button class="timeframe-btn" data-days="365">1Y</button>
+                            </div>
+                        </div>
+                        
+                        <div class="chart-canvas-container">
+                            <canvas id="rate-chart"></canvas>
+                        </div>
+                    </section>
+
+                    <!-- Analytics Module: Quick Conversions -->
+                    <section class="module-card quick-rates-card">
+                        <div class="card-header">
+                            <h2>Popular Conversions</h2>
+                            <p>Quick exchange rates based on your source currency</p>
+                        </div>
+                        
+                        <div class="quick-conversions-grid" id="quick-conversions-list">
+                            <!-- Dynamically loaded grid of common conversions -->
+                        </div>
+                    </section>
+                </div>
+            </div>
+        </main>
+
+        <!-- Footer -->
+        <footer class="app-footer">
+            <p>&copy; 2026 OmniChange. Real-time exchange rate calculations. All rights reserved.</p>
+            <p class="api-attribution">Rates powered by open.er-api.com • Built with Django & Vanilla Web Tech</p>
+        </footer>
+    </div>
+
+    <!-- Main JavaScript Logic -->
+    <script src="{% static 'converter/js/main.js' %}"></script>
+</body>
+</html>
